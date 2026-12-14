@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d9488">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Filmmaker">
+<title>Filmmaker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f7f7;--card:#fff;--ink:#17323a;--dim:#5c737a;--teal:#0d9488;--teal-d:#0b4a73;--red:#c62f2f;--amber:#d97706;--green:#1e7a46;--line:#dce7e8;--radius:16px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
+header{background:linear-gradient(135deg,var(--teal-d),var(--teal));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 16px}
+header h1{margin:0;font-size:1.45rem}header p{margin:4px 0 0;opacity:.92;font-size:.92rem}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px;box-shadow:0 1px 4px rgba(11,74,115,.06)}
+.card h2{margin:0 0 8px;font-size:1.05rem}.sub{color:var(--dim);font-size:.88rem;margin:0 0 10px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.item{border-top:1px solid var(--line);padding:11px 0}.item:first-of-type{border-top:0}
+.item b{display:block}.meta{color:var(--dim);font-size:.86rem;margin-top:2px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.74rem;font-weight:700;background:#e6f4f2;color:var(--teal-d)}
+.badge.test{background:#fff3d6;color:#8a5a00}.badge.late{background:#fde8e8;color:var(--red)}.badge.ok{background:#e5f4ec;color:var(--green)}.badge.wait{background:#fff3d6;color:#8a5a00}
+button,.btn{border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--teal);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+button.ghost{background:#e9f2f2;color:var(--teal-d)}button.danger{background:#fde8e8;color:var(--red)}button.small{padding:7px 10px;font-size:.85rem;border-radius:9px}
+button:active{transform:scale(.98)}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;font:inherit;background:#fff;color:var(--ink)}
+label{font-size:.84rem;font-weight:700;color:var(--dim);display:block;margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{background:#f0f7f7;border-radius:13px;padding:12px}.kpi .v{font-size:1.28rem;font-weight:800}.kpi .l{color:var(--dim);font-size:.8rem}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{background:none;color:var(--dim);border-radius:0;padding:8px 2px 7px;font-size:.68rem;font-weight:700}
+nav button span{display:block;font-size:1.25rem;line-height:1.15}
+nav button.on{color:var(--teal)}
+.view{display:none}.view.on{display:block}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .dow{text-align:center;font-size:.72rem;font-weight:800;color:var(--dim)}
+.cal .day{min-height:52px;background:#f7fafa;border:1px solid var(--line);border-radius:10px;padding:5px;font-size:.78rem}
+.cal .day.today{outline:2px solid var(--teal)}.cal .day .dot{display:block;background:var(--teal);color:#fff;border-radius:6px;padding:1px 4px;margin-top:3px;font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--dim);text-align:center;padding:18px 8px}
+.pixkey{font-size:1.05rem;font-weight:800;word-break:break-all;background:#f0f7f7;border-radius:12px;padding:13px;text-align:center}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+details summary{cursor:pointer;font-weight:800;padding:4px 0}
+.install{background:#fff8e6;border-color:#f0d48a}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+/* Lançamento rápido: botões grandes, poucos toques, andando ou no carro */
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quick button{min-height:76px;font-size:1.12rem;border-radius:18px;line-height:1.25}
+.quick button span{display:block;font-size:1.7rem}
+.syncpill{display:inline-block;margin-top:8px;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:700}
+.sheet{position:fixed;inset:0;background:rgba(11,40,50,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-box{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet-box h2{margin:0 0 4px;font-size:1.3rem}
+.sheet-box input,.sheet-box select{padding:16px;font-size:1.12rem;border-radius:14px}
+.sheet-box label{font-size:.95rem;margin:14px 0 6px}
+.sheet-box .big-save{width:100%;min-height:64px;font-size:1.2rem;border-radius:16px;margin-top:18px}
+.sheet-box .cancel{width:100%;min-height:52px;margin-top:10px}
+.checkbig{display:flex;gap:12px;align-items:center;font-size:1.05rem;font-weight:700;padding:14px 0}
+.checkbig input{width:28px;height:28px;flex:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 Filmmaker</h1>
+  <p id="hojeLabel"></p><span class="syncpill" id="syncPill">📱 Só neste aparelho</span>
+</header>
+<main>
+  <section class="card install" id="installCard" hidden>
+    <h2>📲 Instalar como aplicativo</h2>
+    <p class="sub" id="installText"></p>
+    <button id="installBtn" hidden>Instalar aplicativo</button>
+  </section>
+
+  <!-- HOJE -->
+  <section class="view on" id="view-hoje">
+    <div class="card"><h2>⚡ Lançar rápido</h2>
+      <div class="quick">
+        <button data-quick="gravacao"><span>🎬</span>+ Gravação</button>
+        <button data-quick="recebido"><span>💰</span>+ Recebido</button>
+        <button data-quick="despesa"><span>🧾</span>+ Despesa</button>
+        <button data-quick="cliente"><span>👥</span>+ Cliente</button>
+      </div>
+    </div>
+    <div class="card"><h2>Gravações de hoje</h2><div id="hojeLista"></div></div>
+    <div class="card"><h2>Amanhã</h2><div id="amanhaLista"></div></div>
+    <div class="card"><h2>Fila de edição</h2><div id="hojeFila"></div></div>
+    <div class="card"><h2>Recorrentes aguardando marcar</h2><div id="hojeRecorrentes"></div></div>
+  </section>
+
+  <!-- AGENDA -->
+  <section class="view" id="view-agenda">
+    <div class="card">
+      <div class="row"><button class="ghost small" id="mesAnt">‹</button><h2 id="mesLabel" style="margin:0"></h2><button class="ghost small" id="mesProx">›</button></div>
+      <div class="cal" id="calendario" style="margin-top:12px"></div>
+    </div>
+    <div class="card"><h2>Próximas gravações</h2><div id="agendaLista"></div></div>
+    <div class="card">
+      <details><summary>➕ Nova gravação / trabalho</summary>
+        <label>Cliente</label><select id="jobCliente"></select>
+        <label>Título do trabalho</label><input id="jobTitulo" placeholder="Ex.: Vídeo institucional">
+        <div class="grid2"><div><label>Data da gravação</label><input type="date" id="jobData"></div>
+        <div><label>Hora</label><input type="time" id="jobHora"></div></div>
+        <label>Local</label><input id="jobLocal" placeholder="Onde vai gravar">
+        <div class="grid2"><div><label>Valor (R$)</label><input type="number" id="jobValor" min="0" step="0.01" inputmode="decimal"></div>
+        <div><label>Prazo de entrega (dias)</label><input type="number" id="jobPrazo" value="7" min="1"></div></div>
+        <p><button id="jobSalvar" style="width:100%">Salvar trabalho</button></p>
+      </details>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section class="view" id="view-clientes">
+    <div class="card"><h2>Clientes</h2><p class="sub">Recorrentes sem data aparecem como “aguardando marcar”.</p><div id="clientesLista"></div></div>
+    <div class="card"><details><summary>➕ Novo cliente</summary>
+      <label>Nome</label><input id="cliNome" placeholder="Nome do cliente ou empresa">
+      <label>WhatsApp (com DDD)</label><input id="cliFone" inputmode="tel" placeholder="Ex.: 75999998888">
+      <label><input type="checkbox" id="cliRecorrente" style="width:auto"> Cliente recorrente</label>
+      <label><input type="checkbox" id="cliAguardando" style="width:auto"> Aguardando marcar data</label>
+      <p><button id="cliSalvar" style="width:100%">Salvar cliente</button></p>
+    </details></div>
+  </section>
+
+  <!-- PIX -->
+  <section class="view" id="view-pix">
+    <div class="card"><h2>Minha chave Pix</h2>
+      <div class="pixkey" id="pixKeyView">—</div>
+      <p class="sub" id="pixNameView" style="text-align:center;margin-top:8px"></p>
+      <button id="pixCopiar" style="width:100%">Copiar chave Pix</button>
+      <details style="margin-top:12px"><summary>Editar chave Pix</summary>
+        <label>Chave Pix</label><input id="pixKey" placeholder="CPF, telefone, e-mail ou chave aleatória">
+        <label>Nome do recebedor</label><input id="pixName" placeholder="Nome que aparece no Pix">
+        <p><button id="pixSalvar" style="width:100%">Salvar Pix</button></p>
+      </details>
+    </div>
+    <div class="card"><h2>Quem pagou / quem está pendente</h2><div id="pixLista"></div></div>
+  </section>
+
+  <!-- FINANCEIRO -->
+  <section class="view" id="view-financeiro">
+    <div class="card">
+      <div class="row"><button class="ghost small" id="finAnt">‹</button><h2 id="finLabel" style="margin:0"></h2><button class="ghost small" id="finProx">›</button></div>
+      <div class="kpis" style="margin-top:12px" id="finKpis"></div>
+      <p class="sub" id="finResumo" style="margin-top:10px"></p>
+    </div>
+    <div class="card"><h2>Entradas do mês</h2><div id="finEntradas"></div>
+      <details><summary>➕ Nova entrada</summary>
+        <label>Descrição / de onde veio</label><input id="incDesc" placeholder="Ex.: Cliente X — vídeo">
+        <div class="grid2"><div><label>Valor (R$)</label><input type="number" id="incValor" min="0" step="0.01" inputmode="decimal"></div>
+        <div><label>Data</label><input type="date" id="incData"></div></div>
+        <p><button id="incSalvar" style="width:100%">Salvar entrada</button></p>
+      </details></div>
+    <div class="card"><h2>Despesas</h2><div id="finDespesas"></div>
+      <details><summary>➕ Nova despesa</summary>
+        <label>Descrição</label><input id="expDesc" placeholder="Ex.: Combustível, locação, alimentação">
+        <div class="grid2"><div><label>Valor (R$)</label><input type="number" id="expValor" min="0" step="0.01" inputmode="decimal"></div>
+        <div><label>Data</label><input type="date" id="expData"></div></div>
+        <label>Trabalho relacionado (opcional)</label><select id="expJob"></select>
+        <p><button id="expSalvar" style="width:100%">Salvar despesa</button></p>
+      </details></div>
+    <div class="card"><h2>Contas pendentes</h2><div id="finContas"></div>
+      <details><summary>➕ Nova conta</summary>
+        <label>Descrição</label><input id="billDesc" placeholder="Ex.: Internet, parcela do equipamento">
+        <div class="grid2"><div><label>Valor (R$)</label><input type="number" id="billValor" min="0" step="0.01" inputmode="decimal"></div>
+        <div><label>Vencimento</label><input type="date" id="billData"></div></div>
+        <p><button id="billSalvar" style="width:100%">Salvar conta</button></p>
+      </details></div>
+    <div class="card"><h2>Salário do Gui</h2>
+      <p class="sub">Como calcular o salário do Gui no mês.</p>
+      <label>Forma de cálculo</label>
+      <select id="guiModo"><option value="percent">Porcentagem das entradas</option><option value="fixed">Valor fixo mensal</option></select>
+      <label id="guiValorLabel">Porcentagem (%)</label><input type="number" id="guiValor" min="0" step="0.01" inputmode="decimal">
+      <p><button id="guiSalvar" style="width:100%">Salvar cálculo do Gui</button></p>
+    </div>
+  </section>
+
+  <!-- EDIÇÃO -->
+  <section class="view" id="view-edicao">
+    <div class="card"><h2>🎞️ Gravado</h2><div id="filaGravado"></div></div>
+    <div class="card"><h2>✂️ Editando</h2><div id="filaEditando"></div></div>
+    <div class="card"><h2>✅ Entregue</h2><div id="filaEntregue"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>👥 Equipe — vários celulares, mesmos dados</h2>
+    <p class="sub" id="syncStatus">Sem servidor configurado: funciona 100% neste aparelho, mesmo sem internet.</p>
+    <label>URL do servidor (Apps Script)</label>
+    <input id="syncUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+    <label>Código de acesso da equipe</label>
+    <input id="syncCode" placeholder="Código combinado com a equipe" autocomplete="off">
+    <p><button id="syncConnect" style="width:100%;min-height:56px">Conectar e sincronizar</button></p>
+    <p><button class="ghost" id="syncNowBtn" style="width:100%">Sincronizar agora</button></p>
+    <p class="sub">Cada pessoa instala o aplicativo no seu celular e entra com o mesmo código: todo mundo vê as mesmas gravações, clientes e financeiro. Sem internet, salva no aparelho e envia sozinho quando a internet voltar.</p>
+  </section>
+
+  <section class="card">
+    <h2>Dados e backup</h2>
+    <p class="sub">Tudo fica salvo neste aparelho e funciona sem internet. Faça backup de vez em quando.</p>
+    <div class="grid2">
+      <button class="ghost" id="exportBtn">Exportar backup</button>
+      <label class="btn ghost" style="margin:0">Importar backup<input type="file" id="importFile" accept="application/json" hidden></label>
+    </div>
+    <p><button class="danger" id="eraseBtn" style="width:100%">Apagar tudo e começar do zero</button></p>
+  </section>
+</main>
+
+<div class="sheet" id="quickSheet" hidden>
+  <div class="sheet-box">
+    <h2 id="quickTitle"></h2>
+    <p class="sub" id="quickSub"></p>
+    <div id="quickForm"></div>
+    <button class="big-save" id="quickSave">Salvar</button>
+    <button class="ghost cancel" id="quickCancel">Cancelar</button>
+  </div>
+</div>
+
+<nav id="tabs">
+  <button data-view="hoje" class="on"><span>🏠</span>Hoje</button>
+  <button data-view="agenda"><span>📅</span>Agenda</button>
+  <button data-view="clientes"><span>👥</span>Clientes</button>
+  <button data-view="pix"><span>💠</span>Pix</button>
+  <button data-view="financeiro"><span>💰</span>Financeiro</button>
+  <button data-view="edicao"><span>🎞️</span>Edição</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var KEY="filmmaker-v1";
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+function fmtData(s){if(!s)return"sem data";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function money(v){return (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+
+function seed(){
+  var c1=uid(),c2=uid(),c3=uid(),c4=uid();
+  var j1=uid(),j2=uid(),j3=uid(),j4=uid();
+  return {
+    test:true,
+    settings:{pixKey:"filmmaker@exemplo.com",pixName:"TESTE — Filmmaker",guiMode:"percent",guiValue:30},
+    clients:[
+      {id:c1,name:"TESTE — Padaria Pão Dourado",phone:"75999990001",recurring:true,waiting:false},
+      {id:c2,name:"TESTE — Academia Forma",phone:"75999990002",recurring:true,waiting:true},
+      {id:c3,name:"TESTE — Loja Vitrine",phone:"75999990003",recurring:false,waiting:false},
+      {id:c4,name:"TESTE — Clínica Sorriso",phone:"75999990004",recurring:true,waiting:true}
+    ],
+    jobs:[
+      {id:j1,clientId:c1,title:"TESTE — Vídeo da semana",shootDate:addDays(0),shootTime:"09:00",location:"Padaria — centro",status:"marcado",value:900,paid:false,deadlineDays:7},
+      {id:j2,clientId:c3,title:"TESTE — Campanha da loja",shootDate:addDays(1),shootTime:"14:00",location:"Loja Vitrine",status:"marcado",value:1500,paid:true,deadlineDays:7},
+      {id:j3,clientId:c2,title:"TESTE — Treino da manhã",shootDate:addDays(-2),shootTime:"06:30",location:"Academia Forma",status:"gravado",value:800,paid:false,deadlineDays:7},
+      {id:j4,clientId:c1,title:"TESTE — Bastidores",shootDate:addDays(-4),shootTime:"10:00",location:"Padaria — centro",status:"editando",value:900,paid:true,deadlineDays:7}
+    ],
+    incomes:[{id:uid(),desc:"TESTE — Loja Vitrine (sinal)",amount:750,date:addDays(-3)},{id:uid(),desc:"TESTE — Padaria (mês)",amount:1650,date:addDays(-8)}],
+    expenses:[{id:uid(),desc:"TESTE — Combustível",amount:180,date:addDays(-2),jobId:j3},{id:uid(),desc:"TESTE — Alimentação na gravação",amount:110,date:addDays(-4),jobId:j4}],
+    bills:[{id:uid(),desc:"TESTE — Internet",amount:120,due:addDays(5),paid:false},{id:uid(),desc:"TESTE — Parcela da câmera",amount:650,due:addDays(10),paid:false}]
+  };
+}
+var db;
+try{db=JSON.parse(localStorage.getItem(KEY))||null}catch(e){db=null}
+if(!db||!db.clients){db=seed();save()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));marcarPendente()}
+function clientName(id){var c=db.clients.find(function(x){return x.id===id});return c?c.name:"Cliente"}
+function testBadge(){return db.test?' <span class="badge test">TESTE</span>':""}
+
+var mesRef=new Date();mesRef.setDate(1);
+var finRef=new Date();finRef.setDate(1);
+var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function mesLabel(d){return MESES[d.getMonth()]+" de "+d.getFullYear()}
+function inMonth(dateStr,ref){if(!dateStr)return false;var p=dateStr.split("-");return Number(p[0])===ref.getFullYear()&&Number(p[1])===ref.getMonth()+1}
+
+function jobHTML(j,actions){
+  var prazo="";
+  if((j.status==="gravado"||j.status==="editando")&&j.shootDate){
+    var d=new Date(j.shootDate+"T12:00:00");d.setDate(d.getDate()+(Number(j.deadlineDays)||7));
+    var late=iso(d)<iso(new Date());
+    prazo=' <span class="badge '+(late?"late":"wait")+'">entregar até '+fmtData(iso(d))+"</span>";
+  }
+  return '<div class="item"><b>'+esc(j.title)+testBadge()+'</b>'+
+    '<div class="meta">'+esc(clientName(j.clientId))+" · "+fmtData(j.shootDate)+(j.shootTime?" às "+esc(j.shootTime):"")+(j.location?" · "+esc(j.location):"")+"</div>"+
+    '<div class="meta">'+money(j.value)+" · "+(j.paid?'<span class="badge ok">pago</span>':'<span class="badge wait">pendente</span>')+prazo+"</div>"+
+    (actions?'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'+actions+"</div>":"")+"</div>";
+}
+function emptyHTML(t){return '<p class="empty">'+t+"</p>"}
+
+function render(){
+  var hoje=iso(new Date()),amanha=addDays(1);
+  document.getElementById("hojeLabel").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  var marc=db.jobs.filter(function(j){return j.status==="marcado"}).sort(function(a,b){return(a.shootDate+a.shootTime).localeCompare(b.shootDate+b.shootTime)});
+  document.getElementById("hojeLista").innerHTML=marc.filter(function(j){return j.shootDate===hoje}).map(function(j){
+    return jobHTML(j,'<button class="small" data-act="gravado" data-id="'+j.id+'">✔ Gravei</button>')}).join("")||emptyHTML("Nenhuma gravação hoje. 🎉");
+  document.getElementById("amanhaLista").innerHTML=marc.filter(function(j){return j.shootDate===amanha}).map(function(j){return jobHTML(j)}).join("")||emptyHTML("Nada marcado para amanhã.");
+  var fila=db.jobs.filter(function(j){return j.status==="gravado"||j.status==="editando"});
+  document.getElementById("hojeFila").innerHTML=fila.length?fila.map(function(j){return jobHTML(j)}).join(""):emptyHTML("Fila de edição vazia.");
+  var rec=db.clients.filter(function(c){return c.recurring&&c.waiting});
+  document.getElementById("hojeRecorrentes").innerHTML=rec.length?rec.map(clienteHTML).join(""):emptyHTML("Nenhum recorrente aguardando data.");
+
+  // Agenda
+  document.getElementById("mesLabel").textContent=mesLabel(mesRef);
+  var ano=mesRef.getFullYear(),mes=mesRef.getMonth();
+  var first=new Date(ano,mes,1),startDow=first.getDay(),days=new Date(ano,mes+1,0).getDate();
+  var cal=["dom","seg","ter","qua","qui","sex","sáb"].map(function(d){return '<div class="dow">'+d+"</div>"}).join("");
+  for(var i=0;i<startDow;i++)cal+='<div class="day" style="visibility:hidden"></div>';
+  for(var d=1;d<=days;d++){
+    var ds=ano+"-"+String(mes+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    var js=db.jobs.filter(function(j){return j.shootDate===ds&&j.status!=="entregue"});
+    cal+='<div class="day'+(ds===hoje?" today":"")+'">'+d+js.map(function(j){return '<span class="dot">'+esc(clientName(j.clientId).replace("TESTE — ",""))+"</span>"}).join("")+"</div>";
+  }
+  document.getElementById("calendario").innerHTML=cal;
+  document.getElementById("agendaLista").innerHTML=marc.filter(function(j){return j.shootDate>=hoje}).map(function(j){
+    return jobHTML(j,'<button class="small" data-act="gravado" data-id="'+j.id+'">✔ Gravei</button> <button class="small danger" data-act="deljob" data-id="'+j.id+'">Excluir</button>')}).join("")||emptyHTML("Nenhuma gravação marcada.");
+  document.getElementById("jobCliente").innerHTML=db.clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+"</option>"}).join("")||'<option value="">Cadastre um cliente primeiro</option>';
+
+  // Clientes
+  document.getElementById("clientesLista").innerHTML=db.clients.length?db.clients.map(clienteHTML).join(""):emptyHTML("Nenhum cliente ainda.");
+
+  // Pix
+  document.getElementById("pixKeyView").textContent=db.settings.pixKey||"Cadastre sua chave Pix abaixo";
+  document.getElementById("pixNameView").textContent=db.settings.pixName||"";
+  document.getElementById("pixKey").value=db.settings.pixKey||"";
+  document.getElementById("pixName").value=db.settings.pixName||"";
+  var pend=db.jobs.filter(function(j){return !j.paid&&j.value>0});
+  var pagos=db.jobs.filter(function(j){return j.paid});
+  document.getElementById("pixLista").innerHTML=
+    "<h3>⏳ Pendentes ("+money(pend.reduce(function(a,j){return a+Number(j.value||0)},0))+")</h3>"+
+    (pend.map(function(j){return jobHTML(j,'<button class="small" data-act="pago" data-id="'+j.id+'">Marcar como pago</button>')}).join("")||emptyHTML("Nada pendente."))+
+    "<h3>✅ Pagos</h3>"+(pagos.map(function(j){return jobHTML(j)}).join("")||emptyHTML("Nenhum pagamento registrado."));
+
+  renderFinanceiro();
+
+  // Edição
+  [["gravado","filaGravado","editando","✂️ Começar a editar"],["editando","filaEditando","entregue","✅ Entreguei"],["entregue","filaEntregue",null,null]].forEach(function(cfg){
+    var list=db.jobs.filter(function(j){return j.status===cfg[0]});
+    document.getElementById(cfg[1]).innerHTML=list.length?list.map(function(j){
+      return jobHTML(j,cfg[2]?'<button class="small" data-act="'+cfg[2]+'" data-id="'+j.id+'">'+cfg[3]+"</button>":"");
+    }).join(""):emptyHTML("Nada aqui.");
+  });
+  document.getElementById("expJob").innerHTML='<option value="">Sem trabalho específico</option>'+db.jobs.map(function(j){return '<option value="'+j.id+'">'+esc(j.title)+"</option>"}).join("");
+}
+function clienteHTML(c){
+  var fone=String(c.phone||"").replace(/\D/g,"");
+  var wa=fone?'<a class="btn small" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/55'+fone+'?text='+encodeURIComponent("Olá! Vamos marcar a próxima gravação?")+'">WhatsApp</a>':"";
+  return '<div class="item"><b>'+esc(c.name)+testBadge()+'</b><div class="meta">'+
+    (c.recurring?'<span class="badge">recorrente</span> ':"")+(c.waiting?'<span class="badge wait">aguardando marcar</span>':"")+"</div>"+
+    '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'+wa+
+    '<button class="small ghost" data-act="togglewait" data-id="'+c.id+'">'+(c.waiting?"Já marcou":"Aguardando marcar")+"</button>"+
+    '<button class="small danger" data-act="delcli" data-id="'+c.id+'">Excluir</button></div></div>';
+}
+function renderFinanceiro(){
+  document.getElementById("finLabel").textContent=mesLabel(finRef);
+  var inc=db.incomes.filter(function(x){return inMonth(x.date,finRef)});
+  var exp=db.expenses.filter(function(x){return inMonth(x.date,finRef)});
+  var bills=db.bills.filter(function(x){return inMonth(x.due,finRef)});
+  var totalInc=inc.reduce(function(a,x){return a+Number(x.amount||0)},0);
+  var totalExp=exp.reduce(function(a,x){return a+Number(x.amount||0)},0);
+  var pendBills=bills.filter(function(b){return !b.paid}).reduce(function(a,x){return a+Number(x.amount||0)},0);
+  var aReceber=db.jobs.filter(function(j){return !j.paid}).reduce(function(a,j){return a+Number(j.value||0)},0);
+  var gui=db.settings.guiMode==="fixed"?Number(db.settings.guiValue||0):totalInc*(Number(db.settings.guiValue||0)/100);
+  var sobra=totalInc-totalExp-gui-pendBills;
+  document.getElementById("finKpis").innerHTML=
+    [["Entradas",totalInc],["A receber",aReceber],["Despesas",totalExp],["Salário do Gui",gui],["Contas pendentes",pendBills],["Sobra estimada",sobra]]
+    .map(function(k){return '<div class="kpi"><div class="v">'+money(k[1])+'</div><div class="l">'+k[0]+"</div></div>"}).join("");
+  document.getElementById("finResumo").textContent="Em "+mesLabel(finRef)+": entrou "+money(totalInc)+", despesas "+money(totalExp)+", Gui "+money(gui)+", contas pendentes "+money(pendBills)+" → sobra estimada de "+money(sobra)+".";
+  document.getElementById("finEntradas").innerHTML=inc.length?inc.map(function(x){
+    return '<div class="item row"><div><b>'+esc(x.desc)+testBadge()+'</b><div class="meta">'+fmtData(x.date)+'</div></div><div><b>'+money(x.amount)+'</b> <button class="small danger" data-act="delinc" data-id="'+x.id+'">Excluir</button></div></div>'}).join(""):emptyHTML("Nenhuma entrada neste mês.");
+  document.getElementById("finDespesas").innerHTML=exp.length?exp.map(function(x){
+    var j=db.jobs.find(function(y){return y.id===x.jobId});
+    return '<div class="item row"><div><b>'+esc(x.desc)+testBadge()+'</b><div class="meta">'+fmtData(x.date)+(j?" · "+esc(j.title):"")+'</div></div><div><b>'+money(x.amount)+'</b> <button class="small danger" data-act="delexp" data-id="'+x.id+'">Excluir</button></div></div>'}).join(""):emptyHTML("Nenhuma despesa neste mês.");
+  document.getElementById("finContas").innerHTML=bills.length?bills.map(function(b){
+    return '<div class="item row"><div><b>'+esc(b.desc)+testBadge()+'</b><div class="meta">vence '+fmtData(b.due)+" · "+(b.paid?'<span class="badge ok">paga</span>':'<span class="badge wait">pendente</span>')+'</div></div><div><b>'+money(b.amount)+'</b> '+(b.paid?"":'<button class="small" data-act="billpago" data-id="'+b.id+'">Paguei</button>')+' <button class="small danger" data-act="delbill" data-id="'+b.id+'">Excluir</button></div></div>'}).join(""):emptyHTML("Nenhuma conta neste mês.");
+  document.getElementById("guiModo").value=db.settings.guiMode||"percent";
+  document.getElementById("guiValor").value=db.settings.guiValue||"";
+  document.getElementById("guiValorLabel").textContent=db.settings.guiMode==="fixed"?"Valor fixo mensal (R$)":"Porcentagem das entradas (%)";
+}
+
+// Tabs
+document.getElementById("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-view]");if(!b)return;
+  document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
+  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+b.dataset.view)});
+  window.scrollTo(0,0);
+});
+// Ações
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var id=b.dataset.id,act=b.dataset.act;
+  var job=db.jobs.find(function(j){return j.id===id});
+  if(act==="gravado"&&job){job.status="gravado";toast("Gravado! Entrou na fila de edição 🎞️")}
+  else if(act==="editando"&&job){job.status="editando";toast("Editando ✂️")}
+  else if(act==="entregue"&&job){job.status="entregue";toast("Entregue ✅")}
+  else if(act==="pago"&&job){job.paid=true;toast("Pagamento registrado 💠")}
+  else if(act==="deljob"){if(!confirm("Excluir este trabalho?"))return;db.jobs=db.jobs.filter(function(j){return j.id!==id})}
+  else if(act==="togglewait"){var c=db.clients.find(function(x){return x.id===id});if(c)c.waiting=!c.waiting}
+  else if(act==="delcli"){if(!confirm("Excluir este cliente?"))return;db.clients=db.clients.filter(function(x){return x.id!==id})}
+  else if(act==="delinc")db.incomes=db.incomes.filter(function(x){return x.id!==id});
+  else if(act==="delexp")db.expenses=db.expenses.filter(function(x){return x.id!==id});
+  else if(act==="delbill")db.bills=db.bills.filter(function(x){return x.id!==id});
+  else if(act==="billpago"){var bill=db.bills.find(function(x){return x.id===id});if(bill)bill.paid=true}
+  else return;
+  save();render();
+});
+function val(id){return document.getElementById(id).value.trim()}
+document.getElementById("jobSalvar").onclick=function(){
+  if(!val("jobCliente")){toast("Cadastre um cliente primeiro");return}
+  db.jobs.push({id:uid(),clientId:val("jobCliente"),title:val("jobTitulo")||"Trabalho sem título",shootDate:val("jobData")||iso(new Date()),shootTime:val("jobHora"),location:val("jobLocal"),status:"marcado",value:Number(val("jobValor"))||0,paid:false,deadlineDays:Number(val("jobPrazo"))||7});
+  save();render();toast("Trabalho salvo 📅");
+};
+document.getElementById("cliSalvar").onclick=function(){
+  if(!val("cliNome")){toast("Informe o nome do cliente");return}
+  db.clients.push({id:uid(),name:val("cliNome"),phone:val("cliFone"),recurring:document.getElementById("cliRecorrente").checked,waiting:document.getElementById("cliAguardando").checked});
+  save();render();toast("Cliente salvo 👥");
+};
+document.getElementById("pixSalvar").onclick=function(){db.settings.pixKey=val("pixKey");db.settings.pixName=val("pixName");save();render();toast("Pix salvo 💠")};
+document.getElementById("pixCopiar").onclick=function(){
+  var k=db.settings.pixKey||"";
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(k).then(function(){toast("Chave Pix copiada!")},function(){toast(k)})}
+  else toast(k);
+};
+document.getElementById("incSalvar").onclick=function(){db.incomes.push({id:uid(),desc:val("incDesc")||"Entrada",amount:Number(val("incValor"))||0,date:val("incData")||iso(new Date())});save();render();toast("Entrada salva 💰")};
+document.getElementById("expSalvar").onclick=function(){db.expenses.push({id:uid(),desc:val("expDesc")||"Despesa",amount:Number(val("expValor"))||0,date:val("expData")||iso(new Date()),jobId:val("expJob")});save();render();toast("Despesa salva")};
+document.getElementById("billSalvar").onclick=function(){db.bills.push({id:uid(),desc:val("billDesc")||"Conta",amount:Number(val("billValor"))||0,due:val("billData")||iso(new Date()),paid:false});save();render();toast("Conta salva")};
+document.getElementById("guiSalvar").onclick=function(){db.settings.guiMode=val("guiModo");db.settings.guiValue=Number(val("guiValor"))||0;save();render();toast("Cálculo do Gui salvo")};
+document.getElementById("mesAnt").onclick=function(){mesRef.setMonth(mesRef.getMonth()-1);render()};
+document.getElementById("mesProx").onclick=function(){mesRef.setMonth(mesRef.getMonth()+1);render()};
+document.getElementById("finAnt").onclick=function(){finRef.setMonth(finRef.getMonth()-1);render()};
+document.getElementById("finProx").onclick=function(){finRef.setMonth(finRef.getMonth()+1);render()};
+
+// Backup
+document.getElementById("exportBtn").onclick=function(){
+  var blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="filmmaker-backup-"+iso(new Date())+".json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+};
+document.getElementById("importFile").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  f.text().then(function(t){
+    var data=JSON.parse(t);
+    if(!data.clients||!data.jobs)throw new Error("arquivo inválido");
+    db=data;save();render();toast("Backup importado ✅");
+  }).catch(function(){toast("Arquivo de backup inválido")});
+});
+document.getElementById("eraseBtn").onclick=function(){
+  if(!confirm("Apagar TUDO (inclusive o cenário de teste) e começar do zero?"))return;
+  db={test:false,settings:{pixKey:"",pixName:"",guiMode:"percent",guiValue:30},clients:[],jobs:[],incomes:[],expenses:[],bills:[]};
+  save();render();toast("Tudo apagado. Comece cadastrando seus clientes 👥");
+};
+
+// Instalação (PWA)
+var deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredPrompt=e;mostrarInstalacao()});
+function mostrarInstalacao(){
+  var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  if(standalone)return;
+  var ua=navigator.userAgent||"";
+  var ios=/iPhone|iPad|iPod/.test(ua);
+  var android=/Android/.test(ua);
+  var card=document.getElementById("installCard"),txt=document.getElementById("installText"),btn=document.getElementById("installBtn");
+  card.hidden=false;
+  if(ios){
+    txt.innerHTML="No iPhone: abra esta página no <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta ↑) e depois em <b>Adicionar à Tela de Início</b>. Vira um aplicativo, com ícone e funcionando sem internet.";
+  }else if(android){
+    txt.innerHTML="No Android: toque no menu <b>⋮</b> do Chrome e em <b>Instalar aplicativo</b> (ou use o botão abaixo). Vira um aplicativo, com ícone e funcionando sem internet.";
+    if(deferredPrompt){btn.hidden=false;btn.onclick=function(){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;card.hidden=true})}}
+  }else{
+    txt.innerHTML="No celular: iPhone (Safari → Compartilhar → Adicionar à Tela de Início) ou Android (menu ⋮ → Instalar aplicativo). Vira um aplicativo, com ícone e funcionando sem internet.";
+  }
+}
+mostrarInstalacao();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+
+/* ===== Lançamento rápido (poucos toques, campos grandes) ===== */
+var quickKind=null;
+function clientesOptions(sel){
+  return db.clients.map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+esc(c.name)+"</option>"}).join("");
+}
+function abrirRapido(kind){
+  quickKind=kind;
+  var t=document.getElementById("quickTitle"),s=document.getElementById("quickSub"),f=document.getElementById("quickForm");
+  var hoje=iso(new Date());
+  if(kind==="gravacao"){
+    t.textContent="🎬 Nova gravação";s.textContent="Cliente, data e pronto. O resto pode completar depois.";
+    f.innerHTML='<label>Cliente</label><select id="qCliente">'+clientesOptions()+'</select>'+
+      '<label>Ou cliente novo (nome)</label><input id="qClienteNovo" placeholder="Só se não estiver na lista" autocomplete="off">'+
+      '<label>O que vai gravar?</label><input id="qTitulo" placeholder="Ex.: Vídeo da semana" autocomplete="off">'+
+      '<div class="grid2"><div><label>Data</label><input type="date" id="qData" value="'+hoje+'"></div>'+
+      '<div><label>Hora</label><input type="time" id="qHora"></div></div>'+
+      '<label>Valor (R$)</label><input type="number" id="qValor" min="0" step="0.01" inputmode="decimal" placeholder="0,00">';
+  }else if(kind==="recebido"){
+    t.textContent="💰 Recebido";s.textContent="Quem pagou, quanto, pronto.";
+    f.innerHTML='<label>Cliente</label><select id="qCliente">'+clientesOptions()+'</select>'+
+      '<label>Valor recebido (R$)</label><input type="number" id="qValor" min="0" step="0.01" inputmode="decimal" placeholder="0,00">'+
+      '<label>Data</label><input type="date" id="qData" value="'+hoje+'">'+
+      '<label class="checkbig"><input type="checkbox" id="qBaixar" checked> Marcar trabalho pendente dele como pago</label>';
+  }else if(kind==="despesa"){
+    t.textContent="🧾 Despesa";s.textContent="O que foi e quanto custou.";
+    f.innerHTML='<label>Descrição</label><input id="qDesc" placeholder="Ex.: Combustível" autocomplete="off">'+
+      '<label>Valor (R$)</label><input type="number" id="qValor" min="0" step="0.01" inputmode="decimal" placeholder="0,00">'+
+      '<label>Data</label><input type="date" id="qData" value="'+hoje+'">';
+  }else{
+    t.textContent="👥 Novo cliente";s.textContent="Nome e WhatsApp. Só isso.";
+    f.innerHTML='<label>Nome</label><input id="qNome" placeholder="Nome do cliente ou empresa" autocomplete="off">'+
+      '<label>WhatsApp (com DDD)</label><input id="qFone" inputmode="tel" placeholder="Ex.: 75999998888">'+
+      '<label class="checkbig"><input type="checkbox" id="qRecorrente"> Cliente recorrente</label>';
+  }
+  document.getElementById("quickSheet").hidden=false;
+  var first=f.querySelector("input,select");if(first)setTimeout(function(){first.focus()},60);
+}
+function fecharRapido(){document.getElementById("quickSheet").hidden=true;quickKind=null}
+function qval(id){var e=document.getElementById(id);return e?e.value.trim():""}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-quick]");if(b)abrirRapido(b.dataset.quick);
+});
+document.getElementById("quickCancel").onclick=fecharRapido;
+document.getElementById("quickSheet").addEventListener("click",function(e){if(e.target===this)fecharRapido()});
+document.getElementById("quickSave").onclick=function(){
+  if(quickKind==="gravacao"){
+    var cid=qval("qCliente");
+    if(qval("qClienteNovo")){
+      cid=uid();db.clients.push({id:cid,name:qval("qClienteNovo"),phone:"",recurring:false,waiting:false});
+    }
+    if(!cid){toast("Escolha ou escreva o cliente");return}
+    db.jobs.push({id:uid(),clientId:cid,title:qval("qTitulo")||"Gravação",shootDate:qval("qData")||iso(new Date()),shootTime:qval("qHora"),location:"",status:"marcado",value:Number(qval("qValor"))||0,paid:false,deadlineDays:7});
+    toast("Gravação lançada 🎬");
+  }else if(quickKind==="recebido"){
+    var valor=Number(qval("qValor"))||0;
+    if(valor<=0){toast("Informe o valor recebido");return}
+    var nome=clientName(qval("qCliente"));
+    db.incomes.push({id:uid(),desc:nome,amount:valor,date:qval("qData")||iso(new Date())});
+    if(document.getElementById("qBaixar").checked){
+      var pend=db.jobs.filter(function(j){return j.clientId===qval("qCliente")&&!j.paid})
+        .sort(function(a,b){return String(a.shootDate).localeCompare(String(b.shootDate))})[0];
+      if(pend)pend.paid=true;
+    }
+    toast("Recebido lançado 💰");
+  }else if(quickKind==="despesa"){
+    var v2=Number(qval("qValor"))||0;
+    if(v2<=0){toast("Informe o valor da despesa");return}
+    db.expenses.push({id:uid(),desc:qval("qDesc")||"Despesa",amount:v2,date:qval("qData")||iso(new Date()),jobId:""});
+    toast("Despesa lançada 🧾");
+  }else if(quickKind==="cliente"){
+    if(!qval("qNome")){toast("Informe o nome do cliente");return}
+    db.clients.push({id:uid(),name:qval("qNome"),phone:qval("qFone"),recurring:document.getElementById("qRecorrente").checked,waiting:false});
+    toast("Cliente lançado 👥");
+  }else return;
+  save();render();fecharRapido();
+};
+
+/* ===== Sincronização da equipe (Apps Script + planilha) =====
+   Sem servidor configurado: 100% local/offline.
+   Com servidor: salva local na hora (fila offline) e envia quando
+   houver internet; ao abrir, baixa a versão mais nova da equipe. */
+var SYNC_KEY="filmmaker-sync",DIRTY_KEY="filmmaker-pendente";
+var syncCfg={url:"",code:""};
+try{syncCfg=JSON.parse(localStorage.getItem(SYNC_KEY))||syncCfg}catch(e){}
+var syncTimer=null,syncBusy=false;
+function syncConfigurado(){return !!(typeof syncCfg!=="undefined"&&syncCfg&&syncCfg.url&&syncCfg.code)}
+function marcarPendente(){
+  if(!syncConfigurado()){atualizarSyncUI();return}
+  localStorage.setItem(DIRTY_KEY,"1");atualizarSyncUI();
+  clearTimeout(syncTimer);syncTimer=setTimeout(function(){sincronizar(false)},1500);
+}
+function atualizarSyncUI(msg){
+  var pill=document.getElementById("syncPill"),st=document.getElementById("syncStatus");
+  var pendente=localStorage.getItem(DIRTY_KEY)==="1";
+  var txt=!syncConfigurado()?"📱 Só neste aparelho"
+    :syncBusy?"🔄 Sincronizando…"
+    :pendente?"⏳ Pendente de envio (envia com internet)"
+    :"✅ Sincronizado com a equipe";
+  if(pill)pill.textContent=txt;
+  if(st)st.textContent=msg||(!syncConfigurado()
+    ?"Sem servidor configurado: funciona 100% neste aparelho, mesmo sem internet."
+    :txt+". Versão dos dados: "+((db._meta&&db._meta.version)||0)+".");
+  var u=document.getElementById("syncUrl"),c=document.getElementById("syncCode");
+  if(u&&document.activeElement!==u)u.value=syncCfg.url||"";
+  if(c&&document.activeElement!==c)c.value=syncCfg.code||"";
+}
+function syncFetch(payload){
+  return fetch(syncCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(Object.assign({codigo:syncCfg.code},payload))})
+    .then(function(r){return r.json()});
+}
+function mesclar(remoto){
+  /* União por id: nada lançado em nenhum celular se perde. */
+  ["clients","jobs","incomes","expenses","bills"].forEach(function(k){
+    var ids={};(db[k]||[]).forEach(function(x){ids[x.id]=true});
+    (remoto[k]||[]).forEach(function(x){if(!ids[x.id])db[k].push(x)});
+  });
+  db.test=!!(db.test&&remoto.test);
+}
+function sincronizar(manual){
+  if(!syncConfigurado()||syncBusy)return Promise.resolve();
+  if(!navigator.onLine){atualizarSyncUI();if(manual)toast("Sem internet — fica pendente e envia depois");return Promise.resolve()}
+  syncBusy=true;atualizarSyncUI();
+  var pendente=localStorage.getItem(DIRTY_KEY)==="1";
+  var passo=pendente
+    ?syncFetch({action:"salvar",dados:db,baseVersion:(db._meta&&db._meta.version)||0})
+    :syncFetch({action:"carregar"});
+  return passo.then(function(res){
+    if(!res||!res.ok)throw new Error((res&&res.erro)||"servidor");
+    if(res.conflito&&res.dados){
+      mesclar(res.dados);
+      db._meta={version:res.version,updatedAt:res.updatedAt};
+      localStorage.setItem(KEY,JSON.stringify(db));
+      return syncFetch({action:"salvar",dados:db,baseVersion:res.version}).then(function(r2){
+        if(r2&&r2.ok){db._meta={version:r2.version,updatedAt:r2.updatedAt};localStorage.setItem(KEY,JSON.stringify(db))}
+      });
+    }
+    if(!pendente&&res.dados&&res.version>((db._meta&&db._meta.version)||0)){
+      db=res.dados;localStorage.setItem(KEY,JSON.stringify(db));render();
+      toast("Dados da equipe atualizados 👥");
+    }else if(pendente){
+      db._meta={version:res.version,updatedAt:res.updatedAt};
+      localStorage.setItem(KEY,JSON.stringify(db));
+    }
+    localStorage.removeItem(DIRTY_KEY);
+    if(manual)toast("Sincronizado ✅");
+  }).catch(function(err){
+    if(manual)toast("Não sincronizou: "+err.message);
+  }).then(function(){syncBusy=false;atualizarSyncUI()});
+}
+document.getElementById("syncConnect").onclick=function(){
+  syncCfg={url:val("syncUrl"),code:val("syncCode")};
+  if(!syncConfigurado()){toast("Cole a URL do servidor e o código da equipe");return}
+  localStorage.setItem(SYNC_KEY,JSON.stringify(syncCfg));
+  localStorage.setItem(DIRTY_KEY,"1");
+  sincronizar(true);
+};
+document.getElementById("syncNowBtn").onclick=function(){sincronizar(true)};
+window.addEventListener("online",function(){sincronizar(false)});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)sincronizar(false)});
+atualizarSyncUI();
+if(syncConfigurado())sincronizar(false);
+
+render();
+</script>
+</body>
+</html>
