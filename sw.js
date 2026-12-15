@@ -1,5 +1,5 @@
 /* Rec Feeling PWA — cache do app shell para funcionar offline. */
-var CACHE = "filmmaker-rose-v11";
+var CACHE = "filmmaker-rose-v12";
 var ASSETS = [
   "./",
   "./index.html",
