@@ -1,1 +1,32 @@
-{"background_color":"#f4f7f7","description":"Agenda de gravações, fila de edição, Pix e financeiro do filmmaker.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icon-512.png","type":"image/png"}],"lang":"pt-BR","name":"Filmmaker","orientation":"portrait","scope":"./","short_name":"Filmmaker","start_url":"./index.html","theme_color":"#0d9488"}
+{
+  "background_color": "#eef4ff",
+  "description": "Agenda de gravações, fila de edição, Pix e financeiro da Rec Feeling.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Rec Feeling",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Rec Feeling",
+  "start_url": "./index.html",
+  "theme_color": "#eef4ff"
+}
