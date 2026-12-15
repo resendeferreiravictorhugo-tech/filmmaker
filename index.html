@@ -333,7 +333,44 @@ nav button.tab-sai svg{animation:tabIconBlurOut .16s ease}
 /* revelar com máscara: a ficha abre como cortina, sem atrasar o toque */
 .expandable.revelando .row-details-inner{animation:revelarMascara .28s cubic-bezier(.22,1,.36,1)}
 @keyframes revelarMascara{from{clip-path:inset(0 0 100% 0);opacity:.35}to{clip-path:inset(0 0 0 0);opacity:1}}
+
+/* ===== seis principios de UX/animacao (reel @jorgedaweb), leves <400ms ===== */
+/* 2) entrada em sequencia: cartoes um depois do outro, so na entrada da tela */
+.view.entrada-sequencia>*{animation:entradaSeq .22s cubic-bezier(.22,1,.36,1) both}
+.view.entrada-sequencia>*:nth-child(2){animation-delay:.03s}
+.view.entrada-sequencia>*:nth-child(3){animation-delay:.06s}
+.view.entrada-sequencia>*:nth-child(4){animation-delay:.09s}
+.view.entrada-sequencia>*:nth-child(5){animation-delay:.12s}
+.view.entrada-sequencia>*:nth-child(6){animation-delay:.15s}
+.view.entrada-sequencia>*:nth-child(n+7){animation-delay:.15s}
+@keyframes entradaSeq{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* 3) nocao de origem: a folha nasce do circulo tocado (origem via JS) */
+.sheet-box.nasce-da-origem{animation:nasceOrigem .24s cubic-bezier(.22,1,.36,1)}
+@keyframes nasceOrigem{from{transform:translateY(42px) scale(.90);opacity:.5}to{transform:none;opacity:1}}
+/* 4) rolagem com encaixe: proximidade suave nos cartoes, sem prender a
+   rolagem vertical; calendario para no painel inteiro do mes */
+html{scroll-snap-type:y proximity}
+.view .card,.view .row-item,.view .next-card,.view .alert-card{scroll-snap-align:start;scroll-margin-top:14px}
+.cal-viewport{scroll-snap-type:x mandatory}
+.cal-panel{scroll-snap-align:start;scroll-snap-stop:always}
+.chips{scroll-snap-type:x proximity}
+.chip{scroll-snap-align:start}
+/* 5) tela esqueleto: blocos no lugar dos cartoes enquanto carrega/sincroniza */
+.skeleton-card{background:#ffffff;border:1px solid rgba(4,16,35,.10);border-radius:var(--radius);padding:22px;margin:16px 0}
+.sk-line{height:16px;border-radius:99px;background:linear-gradient(90deg,#dbe5f4,#eef3fb,#dbe5f4);background-size:200% 100%;animation:skBrilho 1.1s ease-in-out infinite;margin:10px 0}
+.sk-line.w35{width:35%}.sk-line.w55{width:55%}.sk-line.w80{width:80%}
+.sk-line.grande{height:30px}
+@keyframes skBrilho{from{background-position:120% 0}to{background-position:-80% 0}}
+.sync-skeleton{background:#ffffff;border:1px solid rgba(4,16,35,.10);border-radius:24px;padding:14px 18px;margin:14px 0;color:var(--dim);font-size:.85rem;font-weight:650}
+.sync-skeleton[hidden]{display:none}
+/* 6) pico e fim: selo de conclusao curto no cartao/circulo + check no aviso */
+.selo-concluido{position:relative}
+.selo-concluido::after{content:"\2713";position:absolute;top:10px;right:12px;width:30px;height:30px;border-radius:50%;background:var(--green);color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;box-shadow:0 8px 20px rgba(18,128,92,.35);pointer-events:none;z-index:3;animation:seloEntra .32s cubic-bezier(.22,1,.36,1)}
+.qc .circ.selo-concluido::after{top:-7px;right:-7px;width:25px;height:25px;font-size:.85rem}
+@keyframes seloEntra{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+.toast.com-check::before{content:"\2713";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--green);color:#ffffff;font-weight:900;margin-right:9px;vertical-align:-5px}
 @media(prefers-reduced-motion:reduce){
+  html{scroll-snap-type:none}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .rec-dot{animation:none!important}
 }
@@ -355,16 +392,17 @@ nav button.tab-sai svg{animation:tabIconBlurOut .16s ease}
   </div>
 </div>
 <main>
+  <div id="syncSkeleton" class="sync-skeleton" hidden aria-hidden="true"><div class="sk-line w55"></div><div class="sk-line w35"></div><span>Sincronizando com a equipe… seus dados locais já estão na tela.</span></div>
   <!-- HOJE: um próximo passo, dinheiro numa linha, resto quieto -->
   <section class="view on" id="view-hoje">
-    <div id="proximoPasso"></div>
+    <div id="proximoPasso"><div class="skeleton-card" aria-hidden="true"><div class="sk-line w35"></div><div class="sk-line grande w80"></div><div class="sk-line w55"></div></div></div>
     <div class="quick-circles" aria-label="Adicionar rápido">
       <button type="button" class="qc azul" data-quick="gravacao"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 20.5 5l.8 3L3.8 12.5Z"/><path d="M3.8 12.5V19a1.5 1.5 0 0 0 1.5 1.5h13.4A1.5 1.5 0 0 0 20.2 19v-6.5"/><path d="m7.5 8.4 2.6 3M12.5 7.1l2.6 3M17.5 5.8l2.6 3"/></svg></span>Gravação</button>
       <button type="button" class="qc verde" data-quick="recebido"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M15 9.2c-.6-1-1.7-1.4-3-1.4-1.8 0-3 .9-3 2.2 0 3 6.2 1.7 6.2 4.2 0 1.3-1.4 2.2-3.2 2.2-1.4 0-2.6-.6-3.2-1.7"/></svg></span>Recebido</button>
       <button type="button" class="qc cinza-azulado" data-quick="despesa"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6"/></svg></span>Despesa</button>
       <button type="button" class="qc azul-claro" data-quick="cliente"><span class="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.7-3.2 2.7-4.8 5.5-4.8s4.8 1.6 5.5 4.8"/><path d="M18.5 8v6M15.5 11h6"/></svg></span>Cliente</button>
     </div>
-    <div class="money-row" id="moneyRow"></div>
+    <div class="money-row" id="moneyRow"><div class="sk-line w55" aria-hidden="true"></div></div>
     <div id="alertaSumido"></div>
     <div id="semanaCard"></div>
     <div id="hojeLista"></div>
@@ -534,7 +572,7 @@ function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
 function fmtData(s){if(!s)return"sem data";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function money(v){return (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
+function toast(msg,confirmado){var t=document.getElementById("toast");t.textContent=msg;t.classList.toggle("com-check",!!confirmado);t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
 function $(id){return document.getElementById(id)}
 /* pulsar pra confirmar (detalhe de design): confirmação visual curta
    no botão/cartão afetado, além do toast; respeita reduzir movimento */
@@ -555,6 +593,67 @@ function pulsarAposAcao(id){
   if(!alvo||!alvo.offsetParent)alvo=document.querySelector("#proximoPasso .next-card");
   if(!alvo||!alvo.offsetParent)alvo=$("toast");
   pulsarConfirmacao(alvo);
+  return alvo;
+}
+
+/* ===== seis principios de UX/animacao: apoio leve, toque responde primeiro ===== */
+/* 1) numeros rolando: dinheiro conta ate o valor (~360ms), formato R$;
+   sem mudanca de valor nao anima; fora da tela espera a entrada na aba */
+var valoresRolando={};
+function animarNumerosRolando(){
+  document.querySelectorAll("[data-rola]").forEach(function(el){
+    var chave=el.dataset.rola,alvo=Number(el.dataset.rolaValor)||0;
+    if(!el.offsetParent){el.textContent=money(alvo);delete valoresRolando[chave];return}
+    var anterior=valoresRolando[chave];
+    valoresRolando[chave]=alvo;
+    if(movimentoReduzido()||!window.requestAnimationFrame||anterior===alvo){
+      el.textContent=money(alvo);return;
+    }
+    var inicio=(anterior==null?0:anterior),t0=null,dur=360;
+    el.textContent=money(inicio);
+    function passo(ts){
+      if(!el.isConnected)return;
+      if(t0===null)t0=ts;
+      var prog=Math.min(1,(ts-t0)/dur),suave=1-Math.pow(1-prog,3);
+      el.textContent=money(inicio+(alvo-inicio)*suave);
+      if(prog<1)requestAnimationFrame(passo);else el.textContent=money(alvo);
+    }
+    requestAnimationFrame(passo);
+  });
+}
+/* 2) entrada em sequencia: so ao entrar na tela, nunca a cada renderizacao */
+function entradaEmSequencia(viewEl){
+  if(!viewEl||movimentoReduzido())return;
+  viewEl.classList.remove("entrada-sequencia");
+  void viewEl.offsetWidth;
+  viewEl.classList.add("entrada-sequencia");
+  clearTimeout(viewEl._entradaH);
+  viewEl._entradaH=setTimeout(function(){viewEl.classList.remove("entrada-sequencia")},460);
+}
+/* 3) nocao de origem: folha nasce do elemento tocado, sem foco automatico */
+function mostrarFolha(origem){
+  var sheet=$("quickSheet"),box=sheet.querySelector(".sheet-box");
+  sheet.hidden=false;
+  if(origem&&box&&!movimentoReduzido()&&origem.getBoundingClientRect){
+    var alvo=(origem.querySelector&&origem.querySelector(".circ"))||origem;
+    var r=alvo.getBoundingClientRect(),b=box.getBoundingClientRect();
+    if(r.width&&b.width){
+      box.style.transformOrigin=(r.left+r.width/2-b.left)+"px "+(r.top+r.height/2-b.top)+"px";
+      box.classList.remove("nasce-da-origem");
+      void box.offsetWidth;
+      box.classList.add("nasce-da-origem");
+    }
+  }
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+}
+/* 6) pico e fim: selo de conclusao breve, sem atrasar o proximo toque */
+function seloConclusao(el){
+  if(!el||!el.classList)return;
+  el.classList.remove("selo-concluido");
+  void el.offsetWidth;
+  el.classList.add("selo-concluido");
+  clearTimeout(el._seloH);
+  el._seloH=setTimeout(function(){el.classList.remove("selo-concluido")},950);
 }
 
 function seed(){
@@ -1025,7 +1124,7 @@ function render(){
     (nextExpandivel?'<div class="row-details"><div class="row-details-inner">'+nextFicha+"</div></div>":"")+
     "</div>";
   $("moneyRow").innerHTML=
-    '<button class="money-line" data-goto="financeiro">Recebido no mês <b class="money-green">'+money(r.totalInc)+'</b><span>·</span>A receber <b class="'+(r.aReceber>0?"money-amber":"")+'">'+money(r.aReceber)+'</b></button>'+
+    '<button class="money-line" data-goto="financeiro">Recebido no mês <b class="money-green" data-rola="recebidoMes" data-rola-valor="'+r.totalInc+'">'+money(r.totalInc)+'</b><span>·</span>A receber <b class="'+(r.aReceber>0?"money-amber":"")+'" data-rola="aReceber" data-rola-valor="'+r.aReceber+'">'+money(r.aReceber)+'</b></button>'+
     '<button class="pix-mini" data-act="copiarpix">Copiar Pix</button>';
 
   /* alerta calmo: cliente recorrente sumido (dentro do app, sem push) */
@@ -1146,6 +1245,7 @@ function render(){
       return jobRow(j,cfg[2]?'<button class="btn small" data-act="'+cfg[2]+'" data-id="'+j.id+'">'+cfg[3]+"</button>":"",cfg[0]==="entregue"?"geral":"entrega");
     }).join(""):emptyHTML("Nada aqui.");
   });
+  animarNumerosRolando();
 }
 function finItemHTML(item){
   /* item: {tipo:'despesa'|'conta', id, desc, valor, data, pendente, jobId} */
@@ -1187,8 +1287,8 @@ function renderFinanceiro(){
     });
   var totalSaida=r.totalExp+r.bills.reduce(function(a,b){return a+(Number(b.amount)||0)},0);
   $("finTotais").innerHTML=
-    '<div><div class="v">'+money(totalSaida)+'</div><div class="l">total de despesas e custos do mês</div></div>'+
-    '<div class="pend"><div class="v">'+money(r.pendBills)+'</div><div class="l">pendente de pagar</div></div>';
+    '<div><div class="v" data-rola="finSaidaTotal" data-rola-valor="'+totalSaida+'">'+money(totalSaida)+'</div><div class="l">total de despesas e custos do mês</div></div>'+
+    '<div class="pend"><div class="v" data-rola="finPendenteTotal" data-rola-valor="'+r.pendBills+'">'+money(r.pendBills)+'</div><div class="l">pendente de pagar</div></div>';
   $("finDespesasCustos").innerHTML=itens.length?itens.map(finItemHTML).join("")
     :emptyHTML("Nenhuma despesa ou custo neste mês.");
   /* custo de operação por serviço (despesas vinculadas a trabalhos) */
@@ -1209,8 +1309,8 @@ function renderFinanceiro(){
     .reduce(function(a,b){return a+(Number(b.amount)||0)},0);
   var saiu=r.totalExp+contasPagas+r.gui;
   $("finKpis").innerHTML=
-    [["Entrou",r.totalInc,"entrou"],["Saiu",saiu,""],["Sobrou",r.sobra,"hl"],["Pendente",r.pendBills,"pendente"]]
-    .map(function(k){return '<div class="kpi '+k[2]+'"><div class="v">'+money(k[1])+'</div><div class="l">'+k[0]+"</div></div>"}).join("");
+    [["Entrou",r.totalInc,"entrou","finEntrou"],["Saiu",saiu,"","finSaiu"],["Sobrou",r.sobra,"hl","finSobrou"],["Pendente",r.pendBills,"pendente","finPendente"]]
+    .map(function(k){return '<div class="kpi '+k[2]+'"><div class="v" data-rola="'+k[3]+'" data-rola-valor="'+k[1]+'">'+money(k[1])+'</div><div class="l">'+k[0]+"</div></div>"}).join("");
   $("finResumo").textContent="A receber de trabalhos: "+money(r.aReceber)+
     ". Toque num cartão abaixo para ver o detalhe.";
   var qtdPendentes=itens.filter(function(x){return x.pendente}).length;
@@ -1263,6 +1363,8 @@ function irPara(view){
   }
   document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+view)});
   $("tituloView").textContent=TITULOS[view]||"Hoje";
+  entradaEmSequencia($("view-"+view));
+  animarNumerosRolando();
   window.scrollTo(0,0);
   if(view==="agenda"&&window.requestAnimationFrame)requestAnimationFrame(ajustarAlturaCalendario);
 }
@@ -1300,7 +1402,7 @@ document.addEventListener("click",function(e){
     if(alvo&&alvo.scrollIntoView)alvo.scrollIntoView({behavior:"smooth",block:"center"});
     return;
   }
-  if(act==="marcar"){abrirRapido("gravacao",id);return}
+  if(act==="marcar"){abrirRapido("gravacao",id,null,b);return}
   if(act==="gravado"&&job){job.status="gravado";toast("Gravado. Entrou na fila de edição.")}
   else if(act==="editando"&&job){job.status="editando";toast("Editando.")}
   else if(act==="entregue"&&job){job.status="entregue";toast("Entregue.")}
@@ -1309,7 +1411,7 @@ document.addEventListener("click",function(e){
     job.paid=true;
     db.incomes.push({id:uid(),desc:nomeCurto(job.clientId)+" — "+job.title.replace(/^TESTE — /,""),
       amount:Number(job.value)||0,date:iso(new Date())});
-    toast("Recebido: "+money(job.value));
+    toast("Recebido: "+money(job.value),true);
   }
   else if(act==="salvarfone"){
     var cliFone=db.clients.find(function(x){return x.id===id});
@@ -1327,8 +1429,10 @@ document.addEventListener("click",function(e){
   else if(act==="billpago"){var bill=db.bills.find(function(x){return x.id===id});if(bill)bill.paid=true}
   else return;
   save();render();
-  if(["gravado","editando","entregue","recebi","billpago","salvarfone","togglewait"].indexOf(act)>=0)
-    pulsarAposAcao(id);
+  if(["gravado","editando","entregue","recebi","billpago","salvarfone","togglewait"].indexOf(act)>=0){
+    var alvoPulso=pulsarAposAcao(id);
+    if(act==="recebi")seloConclusao(alvoPulso);
+  }
 });
 function alternarCartao(card){
   if(!card)return;
@@ -1532,7 +1636,7 @@ function chipsDatas(sel){
     return '<button type="button" class="chip'+(o.data===sel?" on":"")+'" data-chip-data="'+o.data+'">'+o.rotulo+"</button>";
   }).join("");
 }
-function abrirDia(ds){
+function abrirDia(ds,origem){
   var lista=db.jobs.filter(function(j){return j.shootDate===ds})
     .sort(function(a,b){return String(a.shootTime||"").localeCompare(String(b.shootTime||""))});
   if(!lista.length){abrirRapido("gravacao",null,ds);return}
@@ -1544,10 +1648,9 @@ function abrirDia(ds){
   f.innerHTML='<div class="day-jobs">'+lista.map(function(j){return jobRow(j,"",ds===iso(new Date())?"hoje":"agendamento")}).join("")+"</div>"+
     '<button type="button" class="btn block day-add" data-dia-add="'+ds+'">+ Gravação neste dia</button>';
   save.hidden=true;cancel.textContent="Fechar";
-  $("quickSheet").hidden=false;
-  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  mostrarFolha(origem);
 }
-function abrirRapido(kind,clientId,dataEscolhida){
+function abrirRapido(kind,clientId,dataEscolhida,origem){
   quickKind=kind;quickClientId=clientId||null;quickDate=dataEscolhida||iso(new Date());quickJobId=null;
   var t=$("quickTitle"),s=$("quickSub"),f=$("quickForm");
   var save=$("quickSave"),cancel=$("quickCancel");
@@ -1614,20 +1717,19 @@ function abrirRapido(kind,clientId,dataEscolhida){
       '<label>WhatsApp (com DDD) <span class="optional">(opcional)</span></label><input id="qFone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex.: 75999998888">'+
       '<div class="switch-row"><span>Cliente recorrente</span><input type="checkbox" id="qRecorrente"></div>';
   }
-  $("quickSheet").hidden=false;
   /* Sem foco automático: a folha aparece primeiro e a pessoa escolhe.
      Teclado só quando ela tocar num campo — às vezes é só visualização. */
-  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  mostrarFolha(origem);
 }
-function fecharRapido(){var box=document.querySelector(".sheet-box");if(box){box.style.transform="";box.classList.remove("arrastando","voltando")}$("quickSheet").hidden=true;quickKind=null}
+function fecharRapido(){var box=document.querySelector(".sheet-box");if(box){box.style.transform="";box.style.transformOrigin="";box.classList.remove("arrastando","voltando","nasce-da-origem")}$("quickSheet").hidden=true;quickKind=null}
 function qval(id){var e=$(id);return e?e.value.trim():""}
 document.addEventListener("click",function(e){
   var dia=e.target.closest("[data-cal-dia]");
-  if(dia){abrirDia(dia.dataset.calDia);return}
+  if(dia){abrirDia(dia.dataset.calDia,dia);return}
   var addDia=e.target.closest("[data-dia-add]");
-  if(addDia){abrirRapido("gravacao",null,addDia.dataset.diaAdd);return}
+  if(addDia){abrirRapido("gravacao",null,addDia.dataset.diaAdd,addDia);return}
   var q=e.target.closest("[data-quick]");
-  if(q){abrirRapido(q.dataset.quick);return}
+  if(q){abrirRapido(q.dataset.quick,null,null,q);return}
   var cc=e.target.closest("[data-chip-cliente]");
   if(cc){
     quickClientId=cc.dataset.chipCliente;
@@ -1751,6 +1853,8 @@ $("quickSave").onclick=function(){
   save();render();fecharRapido();
   var circulo=document.querySelector('.qc[data-quick="'+kindSalvo+'"] .circ');
   pulsarConfirmacao(circulo&&circulo.offsetParent?circulo:$("toast"));
+  if(circulo&&circulo.offsetParent)seloConclusao(circulo);
+  $("toast").classList.add("com-check");
 };
 
 /* ===== Sincronização da equipe (Apps Script + planilha) =====
@@ -1779,6 +1883,12 @@ function atualizarSyncUI(msg){
   if(st)st.textContent=msg||(!syncConfigurado()
     ?"Sem servidor configurado: funciona 100% neste aparelho, mesmo sem internet."
     :txt+". Versão dos dados: "+((db._meta&&db._meta.version)||0)+".");
+  var sk=$("syncSkeleton");
+  if(sk){
+    if(syncBusy&&syncConfigurado()){
+      if(!sk._h)sk._h=setTimeout(function(){sk.hidden=false},350);
+    }else{clearTimeout(sk._h);sk._h=null;sk.hidden=true}
+  }
   var u=$("syncUrl"),c=$("syncCode");
   var cfg=(typeof syncCfg!=="undefined"&&syncCfg)||{url:"",code:""};
   if(u&&document.activeElement!==u)u.value=cfg.url||"";
@@ -1842,6 +1952,7 @@ atualizarSyncUI();
 if(syncConfigurado())sincronizar(false);
 
 render();
+entradaEmSequencia($("view-hoje"));
 </script>
 </body>
 </html>
