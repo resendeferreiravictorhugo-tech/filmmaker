@@ -143,7 +143,7 @@ label{font-size:.82rem;font-weight:650;color:var(--dim);display:block;margin:16p
 .expand-btn{flex:none;width:36px;height:36px;border-radius:999px;background:#e6edf8;border:1px solid rgba(4,16,35,.14);display:flex;align-items:center;justify-content:center;color:var(--blue-deep)}
 .expand-btn .chev{display:block;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-1px,-1px);transition:transform .26s cubic-bezier(.22,1,.36,1)}
 .row-item.open .expand-btn .chev,.expandable.open>.row-main .expand-btn .chev{transform:rotate(225deg) translate(-1px,-1px)}
-.row-details{display:grid;grid-template-rows:0fr;opacity:0;margin-top:0;transition:grid-template-rows .30s cubic-bezier(.22,1,.36,1),opacity .20s ease,margin-top .26s ease}
+.row-details{display:grid;grid-template-rows:0fr;opacity:0;margin-top:0;transition:grid-template-rows .26s cubic-bezier(.22,1,.36,1),opacity .18s ease,margin-top .22s ease}
 .row-item.open .row-details,.expandable.open>.row-details{grid-template-rows:1fr;opacity:1;margin-top:16px}
 .row-details-inner{overflow:hidden;min-height:0}
 .ficha{background:#f2f6fc;border:1px solid #d5e1f3;border-radius:24px;padding:16px}
@@ -239,7 +239,7 @@ nav button{background:none;color:var(--faint);border-radius:999px;padding:7px 1p
 nav button svg{width:22px;height:22px}
 nav button.on{color:var(--blue-deep);background:#e6edf8}
 nav button.on svg{stroke:var(--blue)}
-.view{display:none}.view.on{display:block;animation:fade .22s cubic-bezier(.22,1,.36,1)}
+.view{display:none}.view.on{display:block;animation:fade .18s cubic-bezier(.22,1,.36,1)}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* ações rápidas em círculos (Home): captura na palma da mão */
@@ -282,10 +282,10 @@ nav button.on svg{stroke:var(--blue)}
 .custo-line b{color:var(--ink);white-space:nowrap}
 
 /* folha inferior (adicionar) */
-.sheet{position:fixed;inset:0;background:rgba(4,16,35,.32);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:sheetfade .20s ease}
+.sheet{position:fixed;inset:0;background:rgba(4,16,35,.32);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
 @keyframes sheetfade{from{opacity:0}to{opacity:1}}
-.sheet-box{background:rgba(255,255,255,.96);backdrop-filter:blur(18px) saturate(1.12);-webkit-backdrop-filter:blur(18px) saturate(1.12);border:1px solid rgba(255,255,255,.80);border-bottom:0;width:100%;max-width:580px;max-height:94vh;overflow:auto;border-radius:38px 38px 0 0;padding:12px 22px calc(22px + env(safe-area-inset-bottom));animation:up .32s cubic-bezier(.22,1,.36,1);box-shadow:0 -24px 70px rgba(0,0,0,.24);will-change:transform}
+.sheet-box{background:rgba(255,255,255,.96);backdrop-filter:blur(18px) saturate(1.12);-webkit-backdrop-filter:blur(18px) saturate(1.12);border:1px solid rgba(255,255,255,.80);border-bottom:0;width:100%;max-width:580px;max-height:94vh;overflow:auto;border-radius:38px 38px 0 0;padding:12px 22px calc(22px + env(safe-area-inset-bottom));animation:up .24s cubic-bezier(.22,1,.36,1);box-shadow:0 -24px 70px rgba(0,0,0,.24);will-change:transform}
 @keyframes up{from{transform:translateY(52px);opacity:.55}to{transform:none;opacity:1}}
 .sheet-grip{position:relative;width:110px;height:26px;margin:-6px auto 8px;cursor:grab;touch-action:none}
 .sheet-grip::after{content:"";position:absolute;left:50%;top:10px;transform:translateX(-50%);width:54px;height:6px;border-radius:99px;background:rgba(4,16,35,.24)}
@@ -313,6 +313,26 @@ details summary{cursor:pointer;font-weight:720;padding:6px 0;color:var(--ink)}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}.next-title{font-size:1.8rem}}
+
+/* ===== detalhes de design (reel @jorgedaweb), leves e abaixo de 400ms ===== */
+/* elástico seguro: rolagem nativa com retorno elástico onde a plataforma
+   oferece (iOS), sem interceptar o toque nem atrasar a resposta */
+html,body{overscroll-behavior-y:auto}
+.sheet-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* pulsar pra confirmar: salvou, recebeu, copiou — o olho percebe na hora */
+.confirm-pulse{animation:confirmPulse .32s cubic-bezier(.22,1,.36,1)}
+@keyframes confirmPulse{0%{transform:scale(1)}35%{transform:scale(1.04);filter:brightness(1.08);box-shadow:0 0 0 6px rgba(18,128,92,.20)}70%{transform:scale(.995)}100%{transform:scale(1)}}
+.toast.confirm-pulse{animation:toastPulse .32s cubic-bezier(.22,1,.36,1)}
+@keyframes toastPulse{0%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.05)}100%{transform:translateX(-50%) scale(1)}}
+/* ícone com desfoque na troca de aba: curto, só no ícone, sem vidro novo */
+nav button svg{transition:filter .18s ease,transform .18s ease,opacity .18s ease}
+nav button.tab-entra svg{animation:tabIconBlur .18s ease}
+nav button.tab-sai svg{animation:tabIconBlurOut .16s ease}
+@keyframes tabIconBlur{0%{filter:blur(3px);transform:scale(.84);opacity:.45}100%{filter:blur(0);transform:scale(1);opacity:1}}
+@keyframes tabIconBlurOut{0%{filter:blur(0);transform:scale(1);opacity:1}100%{filter:blur(2px);transform:scale(.92);opacity:.7}}
+/* revelar com máscara: a ficha abre como cortina, sem atrasar o toque */
+.expandable.revelando .row-details-inner{animation:revelarMascara .28s cubic-bezier(.22,1,.36,1)}
+@keyframes revelarMascara{from{clip-path:inset(0 0 100% 0);opacity:.35}to{clip-path:inset(0 0 0 0);opacity:1}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .rec-dot{animation:none!important}
@@ -516,6 +536,26 @@ function money(v){return (Number(v)||0).toLocaleString("pt-BR",{style:"currency"
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
 function $(id){return document.getElementById(id)}
+/* pulsar pra confirmar (detalhe de design): confirmação visual curta
+   no botão/cartão afetado, além do toast; respeita reduzir movimento */
+function pulsarConfirmacao(el){
+  if(!el||!el.classList||movimentoReduzido())return;
+  el.classList.remove("confirm-pulse");
+  void el.offsetWidth;
+  el.classList.add("confirm-pulse");
+  clearTimeout(el._pulsoH);
+  el._pulsoH=setTimeout(function(){el.classList.remove("confirm-pulse")},360);
+}
+function pulsarAposAcao(id){
+  var alvo=null;
+  if(id){
+    var ref=document.querySelector('[data-id="'+id+'"]');
+    if(ref)alvo=ref.closest(".expandable,.row-item,.next-card")||ref;
+  }
+  if(!alvo||!alvo.offsetParent)alvo=document.querySelector("#proximoPasso .next-card");
+  if(!alvo||!alvo.offsetParent)alvo=$("toast");
+  pulsarConfirmacao(alvo);
+}
 
 function seed(){
   var c1=uid(),c2=uid(),c3=uid(),c4=uid(),c5=uid();
@@ -1208,7 +1248,19 @@ function renderFinanceiro(){
 /* navegação */
 var TITULOS={hoje:"Hoje",agenda:"Agenda",clientes:"Clientes",edicao:"Edição",financeiro:"Financeiro",mais:"Mais"};
 function irPara(view){
+  var anterior=document.querySelector("#tabs button.on");
+  var destino=document.querySelector('#tabs button[data-view="'+view+'"]');
   document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.view===view)});
+  if(destino&&anterior!==destino&&!movimentoReduzido()){
+    [anterior,destino].forEach(function(b){if(b)b.classList.remove("tab-entra","tab-sai")});
+    if(anterior)anterior.classList.add("tab-sai");
+    destino.classList.add("tab-entra");
+    clearTimeout(destino._tabH);
+    destino._tabH=setTimeout(function(){
+      destino.classList.remove("tab-entra");
+      if(anterior)anterior.classList.remove("tab-sai");
+    },220);
+  }
   document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+view)});
   $("tituloView").textContent=TITULOS[view]||"Hoje";
   window.scrollTo(0,0);
@@ -1222,12 +1274,13 @@ $("clienteBusca").addEventListener("input",function(){
 });
 
 /* ações de um toque */
-function copiarPix(){
+function copiarPix(origem){
   var k=db.settings.pixKey||"";
   if(!k){toast("Cadastre sua chave Pix na aba Mais");irPara("mais");return}
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(k).then(function(){toast("Chave Pix copiada")},function(){toast(k)});
-  }else toast(k);
+    navigator.clipboard.writeText(k).then(function(){toast("Chave Pix copiada");pulsarConfirmacao(origem||$("toast"))},
+      function(){toast(k);pulsarConfirmacao(origem||$("toast"))});
+  }else{toast(k);pulsarConfirmacao(origem||$("toast"))}
 }
 document.addEventListener("click",function(e){
   var g=e.target.closest("[data-goto]");
@@ -1235,7 +1288,7 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;
   var id=b.dataset.id,act=b.dataset.act;
   var job=db.jobs.find(function(j){return j.id===id});
-  if(act==="copiarpix"){copiarPix();return}
+  if(act==="copiarpix"){copiarPix(b);return}
   if(act==="adiarsumido"){
     var cliAdiar=db.clients.find(function(x){return x.id===id});
     if(cliAdiar){cliAdiar.alertaAdiadoAte=addDays(7);save();render();toast("Combinado: lembro de novo em 7 dias")}
@@ -1274,12 +1327,21 @@ document.addEventListener("click",function(e){
   else if(act==="billpago"){var bill=db.bills.find(function(x){return x.id===id});if(bill)bill.paid=true}
   else return;
   save();render();
+  if(["gravado","editando","entregue","recebi","billpago","salvarfone","togglewait"].indexOf(act)>=0)
+    pulsarAposAcao(id);
 });
 function alternarCartao(card){
   if(!card)return;
   var key=card.dataset.expandKey;
   expandedCards[key]=!expandedCards[key];
   card.classList.toggle("open",!!expandedCards[key]);
+  if(expandedCards[key]&&!movimentoReduzido()){
+    card.classList.remove("revelando");
+    void card.offsetWidth;
+    card.classList.add("revelando");
+    clearTimeout(card._revelaH);
+    card._revelaH=setTimeout(function(){card.classList.remove("revelando")},320);
+  }
   var btn=card.querySelector("[data-expand-toggle]");
   if(btn){
     btn.setAttribute("aria-expanded",String(!!expandedCards[key]));
@@ -1294,9 +1356,9 @@ document.addEventListener("click",function(e){
   if(card)alternarCartao(card);
 });
 function val(id){return $(id).value.trim()}
-$("pixSalvar").onclick=function(){db.settings.pixKey=val("pixKey");db.settings.pixName=val("pixName");save();render();toast("Pix salvo")};
-$("pixCopiar").onclick=copiarPix;
-$("guiSalvar").onclick=function(){db.settings.guiMode=val("guiModo");db.settings.guiValue=Number(val("guiValor"))||0;save();render();toast("Cálculo do Gui salvo")};
+$("pixSalvar").onclick=function(){db.settings.pixKey=val("pixKey");db.settings.pixName=val("pixName");save();render();toast("Pix salvo");pulsarConfirmacao(this)};
+$("pixCopiar").onclick=function(){copiarPix(this)};
+$("guiSalvar").onclick=function(){db.settings.guiMode=val("guiModo");db.settings.guiValue=Number(val("guiValor"))||0;save();render();toast("Cálculo do Gui salvo");pulsarConfirmacao(this)};
 $("mesAnt").onclick=function(){trocarMesCalendario(-1)};
 $("mesProx").onclick=function(){trocarMesCalendario(1)};
 
@@ -1685,7 +1747,10 @@ $("quickSave").onclick=function(){
       recurring:$("qRecorrente").checked,waiting:false});
     toast("Cliente lançado");
   }else return;
+  var kindSalvo=quickKind;
   save();render();fecharRapido();
+  var circulo=document.querySelector('.qc[data-quick="'+kindSalvo+'"] .circ');
+  pulsarConfirmacao(circulo&&circulo.offsetParent?circulo:$("toast"));
 };
 
 /* ===== Sincronização da equipe (Apps Script + planilha) =====
