@@ -1,5 +1,5 @@
 {
-  "background_color": "#eef4ff",
+  "background_color": "#edf2fa",
   "description": "Agenda de gravações, fila de edição, Pix e financeiro da Rec Feeling.",
   "display": "standalone",
   "icons": [
@@ -28,5 +28,5 @@
   "scope": "./",
   "short_name": "Rec Feeling",
   "start_url": "./index.html",
-  "theme_color": "#eef4ff"
+  "theme_color": "#edf2fa"
 }
